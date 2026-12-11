@@ -67,11 +67,21 @@
       return { connected: false, message: error.message };
     }
   }
-  async function chat(message, id = threadId()) {
+  async function models(refresh = false) {
+    return request(`/api/v1/models${refresh ? '?refresh=true' : ''}`, {
+      signal: AbortSignal.timeout(20000),
+    });
+  }
+  async function chat(message, id = threadId(), model = null) {
+    const selectedModel = model || settings().model || null;
     return request('/api/v1/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'X-Idempotency-Key': crypto.randomUUID() },
-      body: JSON.stringify({ message, thread_id: id }),
+      body: JSON.stringify({
+        message,
+        thread_id: id,
+        ...(selectedModel ? { model: selectedModel } : {}),
+      }),
     });
   }
   async function approve(id, decision) {
@@ -80,5 +90,5 @@
       body: JSON.stringify({ decision, comment: decision === 'approve' ? '用户在 Nova 工作台确认' : '用户在 Nova 工作台拒绝' }),
     });
   }
-  globalThis.NovaGateway = { chat, status, approve, threadId, newThread };
+  globalThis.NovaGateway = { chat, models, status, approve, threadId, newThread };
 })();

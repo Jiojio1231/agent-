@@ -114,6 +114,8 @@ AGENT_LLM_BASE_URL=
 
 图与工具代码不需要修改，`llm.py` 会返回 `ChatOpenAI`。
 
+网关会自动请求 `{AGENT_LLM_BASE_URL}/models` 读取服务端可用模型。`GET /api/v1/models` 返回模型目录，真实对话请求可在 `model` 字段中指定列表内的模型。Nova 前端连接成功后会自动填充顶栏模型下拉，切换后的模型会用于后续对话和创作工具调用。
+
 ## 测试
 
 ```powershell

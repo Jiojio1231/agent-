@@ -8,7 +8,12 @@ from fastapi import APIRouter, Request
 from fastapi.responses import StreamingResponse
 
 from enterprise_agent.api.deps import PrincipalDep
-from enterprise_agent.api.schemas import ApprovalRequest, ChatRequest, ChatResponse
+from enterprise_agent.api.schemas import (
+    ApprovalRequest,
+    ChatRequest,
+    ChatResponse,
+    ModelCatalogResponse,
+)
 
 router = APIRouter(prefix="/api/v1", tags=["agent"])
 
@@ -25,6 +30,7 @@ async def chat(body: ChatRequest, request: Request, principal: PrincipalDep) -> 
         principal=principal,
         thread_id=thread_id,
         idempotency_key=body.idempotency_key,
+        model=body.model,
     )
     return ChatResponse(**result.as_dict())
 
@@ -35,7 +41,10 @@ async def chat_stream(body: ChatRequest, request: Request, principal: PrincipalD
 
     async def events():
         async for chunk in _service(request).stream(
-            text=body.message, principal=principal, thread_id=thread_id
+            text=body.message,
+            principal=principal,
+            thread_id=thread_id,
+            model=body.model,
         ):
             yield chunk
 
@@ -44,6 +53,16 @@ async def chat_stream(body: ChatRequest, request: Request, principal: PrincipalD
         media_type="text/event-stream",
         headers={"cache-control": "no-cache", "x-accel-buffering": "no"},
     )
+
+
+@router.get("/models", response_model=ModelCatalogResponse, summary="List available models")
+async def list_models(
+    request: Request,
+    _: PrincipalDep,
+    refresh: bool = False,
+) -> ModelCatalogResponse:
+    result = await _service(request).list_models(refresh=refresh)
+    return ModelCatalogResponse(**result)
 
 
 @router.get("/threads/{thread_id}", summary="Read conversation state")

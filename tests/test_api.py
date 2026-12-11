@@ -77,9 +77,38 @@ def test_chat_general_answer(client):
     response = client.post("/api/v1/chat", json={"message": "你好"}, headers=HEADERS)
     assert response.status_code == 200, response.text
     payload = response.json()
+    assert payload["model"] == "scripted"
     assert payload["intent"] == "general"
     assert payload["thread_id"].startswith("thr_")
     assert "企业智能助手" in payload["final_answer"]
+
+
+def test_model_catalog_and_selected_model(client):
+    catalog = client.get("/api/v1/models", headers=HEADERS)
+    assert catalog.status_code == 200, catalog.text
+    payload = catalog.json()
+    assert payload["provider"] == "scripted"
+    assert payload["default_model"] == "scripted"
+    assert payload["source"] == "builtin"
+    assert [item["id"] for item in payload["models"]] == ["scripted"]
+
+    response = client.post(
+        "/api/v1/chat",
+        json={"message": "你好", "model": "scripted"},
+        headers=HEADERS,
+    )
+    assert response.status_code == 200, response.text
+    assert response.json()["model"] == "scripted"
+
+
+def test_unknown_model_is_rejected(client):
+    response = client.post(
+        "/api/v1/chat",
+        json={"message": "你好", "model": "not-in-catalog"},
+        headers=HEADERS,
+    )
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "validation_error"
 
 
 def test_knowledge_question_keeps_citations(client):

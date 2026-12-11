@@ -209,13 +209,13 @@ class ChatModelFactory:
     def __init__(self, settings: Settings) -> None:
         self.settings = settings
 
-    def create(self) -> BaseChatModel:
+    def create(self, model_name: str | None = None) -> BaseChatModel:
         if self.settings.llm_provider == "scripted":
             return ScriptedChatModel()
         from langchain_openai import ChatOpenAI
 
         return ChatOpenAI(
-            model=self.settings.llm_model,
+            model=model_name or self.settings.llm_model,
             api_key=self.settings.llm_api_key,
             base_url=self.settings.llm_base_url,
             temperature=self.settings.llm_temperature,

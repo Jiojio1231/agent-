@@ -34,6 +34,7 @@ class AgentState(TypedDict, total=False):
     tenant_id: str
     user_id: str
     roles: list[str]
+    model_name: str
     input_text: str
     intent: str
     steps: int

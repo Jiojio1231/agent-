@@ -67,3 +67,9 @@ class AgentExecutionError(AppError):
     status_code = 502
     code = "agent_execution_failed"
     message = "Agent 执行失败，请稍后重试"
+
+
+class ModelCatalogError(AppError):
+    status_code = 502
+    code = "model_catalog_unavailable"
+    message = "无法读取 AI 服务的模型列表"
