@@ -1,0 +1,11 @@
+{
+  "name": "nova-ai-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "独立部署的 Nova AI 工作台前端",
+  "scripts": {
+    "dev": "node server.cjs",
+    "start": "node server.cjs",
+    "check": "node --check app.js && node --check agent-client.js && node --check server.cjs"
+  }
+}
